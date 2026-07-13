@@ -72,3 +72,42 @@ cd ui && npm run build     # Vite production build
 ## Heartbeat
 - 20분마다 devlog/_plan 점검 및 다음 작업 제안
 - 완료된 phase는 _fin/으로 이동 (YYMMDD_ prefix)
+
+## Cursor Cloud specific instructions
+Environment is provisioned by an update script that only installs dependencies
+(`npm ci` at root + `npm --prefix ui install`). Everything below is durable
+run/test guidance that the update script intentionally does NOT do.
+
+- **Build artifacts are gitignored and absent on a fresh checkout.** `ui/dist/`,
+  `server.js`, `config.js`, `lib/**/*.js`, `routes/**/*.js`, and `bin/*.js` are all
+  emitted by build steps (see `.gitignore`). You must build before running or
+  before a fully-green test run.
+- **Run the app (dev):** build the UI once, then run the TS server from source:
+  `npm run ui:build` → `npm run dev:server` (`tsx watch server.ts`). It listens on
+  `http://127.0.0.1:3333` and writes the resolved URL to `~/.ima2/server.json`.
+  `dev:server` needs no server compile, but it serves the static `ui/dist`, so the
+  UI build is required for the frontend to load.
+- **`npm run dev` / `npm start` / `ima2 serve` run the COMPILED `server.js`,** so they
+  additionally need `npm run build:server` (and `npm run build:cli` for the CLI).
+  Prefer `dev:server` for iteration.
+- **No secrets are needed to boot.** With zero credentials the server starts,
+  initializes SQLite under `~/.ima2/`, serves the UI, and session/graph CRUD works.
+  The GPT OAuth proxy self-skips (no Codex auth file) and the Grok proxy warns but
+  does not block. Actual image/video generation needs a provider credential
+  (Codex/ChatGPT OAuth, `ima2 grok login`, or `OPENAI_API_KEY` / `XAI_API_KEY` /
+  `GEMINI_API_KEY`); without one, `POST /api/generate` returns a provider-auth error
+  (e.g. `503 OAUTH_UNAVAILABLE`) — the pipeline is fine, it just lacks a key.
+- **The session picker (create/switch/rename sessions) only renders in "Node" mode**
+  (`ui/src/components/Sidebar.tsx`); it is not shown in Classic/Agent modes.
+- **Full green `npm test` requires compiled JS first:** run
+  `npm run build:server && npm run build:cli`, then `npm test`. A few contract tests
+  read emitted `.js` (e.g. `tests/package-smoke.test.js`,
+  `tests/prompt-studio-ui-contract.test.js`) and fail if only TS source exists.
+  Test standard commands are in `package.json` scripts / the "Test Command" section
+  above.
+- **Known flaky test in this sandbox:** `tests/server-fallback-contract.test.js`
+  ("falls back when advertised localhost port is occupied") can fail under the
+  parallel runner because the VM's TCP stack sometimes allows a second bind to the
+  same `127.0.0.1` port instead of `EADDRINUSE`. It passes when run in isolation.
+- `~/.ima2/` (config, `sessions.db`, generated images) is the app's data dir and is
+  gitignored; delete it to reset local state.
