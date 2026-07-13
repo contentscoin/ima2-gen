@@ -75,7 +75,6 @@ describe("prompt studio UI contract", () => {
     const multimodeRoute = readSource("routes/multimode.ts");
     const historyList = readSource("lib/historyList.ts");
     const snapshot = readSource("lib/composerSnapshot.ts");
-    const snapshotRuntime = readSource("lib/composerSnapshot.js");
 
     assert.match(types, /export type ComposerInsertedPromptSnapshot/);
     assert.match(types, /composerPrompt\?: string \| null/);
@@ -83,7 +82,7 @@ describe("prompt studio UI contract", () => {
     assert.match(api, /composerPrompt\?: string \| null/);
     assert.match(api, /composerInsertedPrompts\?: import\("\.\.\/types"\)\.ComposerInsertedPromptSnapshot\[\] \| null/);
     assert.match(snapshot, /normalizeComposerInsertedPrompts/);
-    assert.match(snapshotRuntime, /export function normalizeComposerInsertedPrompts/);
+    assert.match(snapshot, /export function normalizeComposerInsertedPrompts/);
     assert.match(store, /const composerPrompt = s\.prompt/);
     assert.match(store, /const composerInsertedPrompts = cloneInsertedPrompts\(s\.insertedPrompts\)/);
     assert.match(store, /composerPrompt,/);
