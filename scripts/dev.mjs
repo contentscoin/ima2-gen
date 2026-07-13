@@ -7,6 +7,7 @@ import { dirname, join } from "node:path";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
+const tsxBin = join(ROOT, "node_modules", ".bin", process.platform === "win32" ? "tsx.cmd" : "tsx");
 
 function run(cmd, args, env = {}) {
   return spawnSync(cmd, args, {
@@ -27,10 +28,7 @@ if (build.status !== 0) process.exit(build.status ?? 1);
 
 console.log("[dev] starting server with tsx watch …");
 console.log("[dev] port fallback is handled by server.ts; check ~/.ima2/server.json for actual URLs.");
-const server = spawn(
-  process.platform === "win32" ? "npx.cmd" : "npx",
-  ["tsx", "watch", "server.ts"],
-  {
+const server = spawn(tsxBin, ["watch", "server.ts"], {
   cwd: ROOT,
   stdio: "inherit",
   env: {
@@ -39,9 +37,7 @@ const server = spawn(
     IMA2_CARD_NEWS: "1",
     IMA2_LOG_LEVEL: process.env.IMA2_LOG_LEVEL || "debug",
   },
-  shell: process.platform === "win32",
-  },
-);
+});
 server.on("exit", (code) => process.exit(code ?? 0));
 for (const sig of ["SIGINT", "SIGTERM"]) {
   process.on(sig, () => server.kill(sig));

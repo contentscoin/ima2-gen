@@ -80,8 +80,9 @@ run/test guidance that the update script intentionally does NOT do.
 
 - **Build artifacts are gitignored and absent on a fresh checkout.** `ui/dist/`,
   `server.js`, `config.js`, `lib/**/*.js`, `routes/**/*.js`, and `bin/*.js` are all
-  emitted by build steps (see `.gitignore`). You must build before running or
-  before a fully-green test run.
+  emitted by build steps (see `.gitignore`). `npm run dev` builds `ui/dist` for you;
+  `npm test` auto-builds server/cli emit when missing. Only `npm start` / `ima2 serve`
+  require a manual `npm run build:server` (+ `build:cli`).
 - **Run the app (dev):** `npm run dev` builds the UI (with dev flags) then runs `tsx watch server.ts`
   — no server compile needed. Alternatively: `npm run ui:build` → `npm run dev:server`.
   Listens on `http://127.0.0.1:3333`; resolved URL in `~/.ima2/server.json`. UI is served from
