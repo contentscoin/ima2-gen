@@ -7,6 +7,7 @@ import { dirname, join } from "node:path";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
+const tsxBin = join(ROOT, "node_modules", ".bin", process.platform === "win32" ? "tsx.cmd" : "tsx");
 
 function run(cmd, args, env = {}) {
   return spawnSync(cmd, args, {
@@ -25,9 +26,9 @@ const build = run("npm", ["run", "ui:build"], {
 });
 if (build.status !== 0) process.exit(build.status ?? 1);
 
-console.log("[dev] starting server with --watch …");
-console.log("[dev] port fallback is handled by server.js; check ~/.ima2/server.json for actual URLs.");
-const server = spawn(process.execPath, ["--watch", "server.js"], {
+console.log("[dev] starting server with tsx watch …");
+console.log("[dev] port fallback is handled by server.ts; check ~/.ima2/server.json for actual URLs.");
+const server = spawn(tsxBin, ["watch", "server.ts"], {
   cwd: ROOT,
   stdio: "inherit",
   env: {
